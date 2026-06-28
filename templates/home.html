@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fitscore — Resume matching that shows its work</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="page">
+
+    <nav class="nav">
+      <div class="container nav-inner">
+        <div class="brand">
+          <span class="brand-mark"></span>
+          Fitscore
+        </div>
+        <div class="nav-links">
+          <a href="{{ url_for('candidate_login') }}">For candidates</a>
+          <a href="{{ url_for('company_login') }}">For companies</a>
+        </div>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div class="container">
+        <div class="eyebrow" style="justify-content:center;">RESUME MATCHING, EXPLAINED</div>
+        <h1>Every match comes with <em>a reason</em>, not just a number.</h1>
+        <p>Companies post roles. Candidates submit resumes. Fitscore reads both and tells everyone exactly where they stand — what matched, what's missing, what to fix.</p>
+        <div class="hero-actions">
+          <a href="{{ url_for('candidate_signup') }}" class="btn btn-candidate">I'm a candidate</a>
+          <a href="{{ url_for('company_signup') }}" class="btn btn-company">I'm hiring</a>
+        </div>
+
+        <div class="hero-dial-wrap">
+          <div class="score-dial" style="--size:140px; --pct:78;">
+            <div class="score-value">78<span>/100</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="container">
+      <div class="split-cards">
+        <div class="role-card company">
+          <span class="tag">COMPANY SIDE</span>
+          <h3>Post once, screen automatically</h3>
+          <p>Upload a job description, set how many openings you have, and let every incoming resume get scored against it the moment it lands — ranked, not just listed.</p>
+          <a href="{{ url_for('company_signup') }}" class="btn btn-company btn-block">Post a role</a>
+        </div>
+        <div class="role-card candidate">
+          <span class="tag">CANDIDATE SIDE</span>
+          <h3>See your score before they do</h3>
+          <p>Apply to a role and get an instant breakdown — matching skills, missing keywords, and what to change to raise your score.</p>
+          <a href="{{ url_for('candidate_signup') }}" class="btn btn-candidate btn-block">Check my fit</a>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Fitscore — a learning project. Not a real recruitment service.
+    </footer>
+
+  </div>
+</body>
+</html>

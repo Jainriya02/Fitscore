@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Matches — Fitscore</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="page">
+    <nav class="dash-nav">
+      <div class="container nav-inner">
+        <a href="{{ url_for('home') }}" class="brand">Fitscore</a>
+        <div class="nav-links">
+          <span class="dash-tag candidate">{{ candidate.name if candidate else 'CANDIDATE' }}</span>
+          <a href="{{ url_for('logout') }}">Log out</a>
+        </div>
+      </div>
+    </nav>
+
+    <main class="dash-main">
+      <div class="container">
+        <div class="section-title">
+          <h2>Suggested roles</h2>
+        </div>
+
+        {% if error %}
+          <div class="empty-state">
+            <div class="display">Error</div>
+            <p>{{ error }}</p>
+          </div>
+        {% endif %}
+
+        {% if matches %}
+          {% for m in matches %}
+            <div class="list-card">
+              <div class="info">
+                <h4>
+                  {% if m.job %}
+                    {{ m.job.title }}
+                  {% elif m.job_title is defined %}
+                    {{ m.job_title }}
+                  {% elif m.metadata is defined and m.metadata.job_title is defined %}
+                    {{ m.metadata.job_title }}
+                  {% else %}
+                    Unknown
+                  {% endif %}
+                </h4>
+                <div class="meta">
+                  {% if m.score is defined %}
+                    Score: {{ m.score }}
+                  {% endif %}
+                  {% if m.distance is defined and m.distance is not none %}
+                    {% if m.score is defined %}&nbsp;•&nbsp;{% endif %}
+                    Distance: {{ '%.3f'|format(m.distance) }}
+                  {% endif %}
+                </div>
+
+                {% if m.matching_skills is defined %}
+                  <div class="skills"><strong>Matching:</strong>
+                    {% if m.matching_skills | length > 0 %}
+                      {% if m.matching_skills is iterable %}
+                        {{ m.matching_skills | join(', ') }}
+                      {% else %}
+                        {{ m.matching_skills }}
+                      {% endif %}
+                    {% else %}
+                      -
+                    {% endif %}
+                  </div>
+                {% endif %}
+
+                {% if m.missing_skills is defined %}
+                  <div class="skills missing"><strong>Missing:</strong>
+                    {% if m.missing_skills | length > 0 %}
+                      {% if m.missing_skills is iterable %}
+                        {{ m.missing_skills | join(', ') }}
+                      {% else %}
+                        {{ m.missing_skills }}
+                      {% endif %}
+                    {% else %}
+                      -
+                    {% endif %}
+                  </div>
+                {% endif %}
+              </div>
+              <div class="actions">
+                {% if m.job %}
+                  <a class="btn btn-ghost btn-sm" href="{{ url_for('candidate_view_job', job_id=m.job.id) }}">View role</a>
+                {% elif m.job_id is defined %}
+                  <a class="btn btn-ghost btn-sm" href="{{ url_for('candidate_view_job', job_id=m.job_id) }}">View role</a>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty-state">
+            <div class="display">No matches found</div>
+            <p>Try uploading a different resume or come back later.</p>
+          </div>
+        {% endif %}
+
+      </div>
+    </main>
+  </div>
+</body>
+</html>

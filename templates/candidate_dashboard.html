@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Fitscore</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="page">
+
+    <nav class="dash-nav">
+      <div class="container nav-inner">
+        <a href="{{ url_for('home') }}" class="brand">
+          <span class="brand-mark"></span>
+          Fitscore
+        </a>
+        <div class="nav-links">
+          <span class="dash-tag candidate">{{ candidate.name if candidate else "CANDIDATE" }}</span>
+          <a href="{{ url_for('logout') }}">Log out</a>
+        </div>
+      </div>
+    </nav>
+
+    <main class="dash-main">
+      <div class="container">
+
+        <div class="dash-head">
+          <div>
+            <h1>Your roles</h1>
+            <p>Roles you've been suggested or applied to, with counts and activity.</p>
+          </div>
+        </div>
+
+        <!-- Upload resume to get suggested matches -->
+        <div class="card" style="margin:18px 0; padding:16px;">
+          <h3>Upload your resume</h3>
+          <p style="margin:6px 0 12px; color:var(--text-dim);">Choose a PDF to get suggested roles based on your resume.</p>
+          <form id="upload-resume" method="POST" action="{{ url_for('find_matches') }}" enctype="multipart/form-data">
+            <label class="file-drop" style="display:block; padding:12px; border:1px dashed var(--border); border-radius:6px; cursor:pointer;">
+              <input type="file" name="resume" accept=".pdf" required onchange="this.parentElement.querySelector('.file-name').textContent = this.files[0]?.name || ''">
+              Click to choose a PDF, or drag it here
+              <div class="file-name" style="margin-top:8px; color:var(--text-muted);"></div>
+            </label>
+            <div style="margin-top:12px; text-align:right;">
+              <button type="submit" class="btn btn-candidate">Find matches</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="section-title">
+          <h2>Roles</h2>
+        </div>
+
+        {% if jobs %}
+          {% for job in jobs %}
+          <div class="list-card">
+            <div class="info">
+              <h4>{{ job.title }}</h4>
+              <div class="meta">Company: {{ job.company_id }} · {{ job.positions_available }} opening(s)</div>
+            </div>
+            <div class="actions">
+              <div style="text-align:right;">
+                <div class="meta">Applied: {{ job.applied_count if job.applied_count is defined else 0 }}</div>
+                <div class="meta">Suggested: {{ job.suggest_count if job.suggest_count is defined else 0 }}</div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty-state">
+            <div class="display">No roles found</div>
+            <p>You don't have suggested or applied roles yet.</p>
+          </div>
+        {% endif %}
+
+        <!-- ===== My applications + scores — loop over `applications` ===== -->
+        <div class="section-title" style="margin-top:48px;">
+          <h2>My activity</h2>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat-box">
+            <div class="num mono">{{ total_applied if total_applied is defined else 0 }}</div>
+            <div class="label">Applied</div>
+          </div>
+          <div class="stat-box">
+            <div class="num mono">{{ total_suggest if total_suggest is defined else 0 }}</div>
+            <div class="label">Suggested</div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <footer>Fitscore — a learning project. Not a real recruitment service.</footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Candidates — Fitscore</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="page">
+
+    <nav class="dash-nav">
+      <div class="container nav-inner">
+        <a href="{{ url_for('home') }}" class="brand">
+          <span class="brand-mark"></span>
+          Fitscore
+        </a>
+        <div class="nav-links">
+          <span class="dash-tag company">{{ company.name if company else "COMPANY" }}</span>
+          <a href="{{ url_for('logout') }}">Log out</a>
+        </div>
+      </div>
+    </nav>
+
+    <main class="dash-main">
+      <div class="container">
+
+        <a href="{{ url_for('company_dashboard') }}" style="color:var(--text-faint); font-size:0.85rem;">&larr; Back to roles</a>
+
+        <div class="dash-head">
+          <div>
+            <h1>{{ job.title if job else "Role" }}</h1>
+            <p>{{ job.positions_available if job else 1 }} opening(s) · ranked by match score, highest first</p>
+          </div>
+        </div>
+
+        <!-- ===== Candidate list — loop over `applications` (each has candidate, ats_score, status, matching_skills, missing_skills) ===== -->
+        {% if applications %}
+          {% for app in applications %}
+          <div class="list-card">
+            <div class="score-dial" style="--size:64px; --pct:{{ app.ats_score }};">
+              <div class="score-value">{{ app.ats_score }}</div>
+            </div>
+            <div class="info">
+              <h4>{{ app.candidate.name }}</h4>
+              <div class="meta">{{ app.candidate.email }}</div>
+            </div>
+            <span class="pill {{ app.status }}">{{ app.status }}</span>
+            <div class="actions">
+              <button class="btn btn-ghost btn-sm" onclick="showDetail('{{ app.id }}')">View breakdown</button>
+              {% if app.status == 'pending' %}
+              <form method="POST" action="{{ url_for('select_candidate', application_id=app.id) }}" style="display:inline;">
+                <button type="submit" class="btn btn-candidate btn-sm">Select</button>
+              </form>
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Hidden detail block, shown via JS — wire matching/missing skills here -->
+          <div class="modal-overlay" id="detail-{{ app.id }}">
+            <div class="modal-box">
+              <span class="modal-close" onclick="document.getElementById('detail-{{ app.id }}').classList.remove('open')">&times;</span>
+              <h3>{{ app.candidate.name }} — {{ app.ats_score }}/100</h3>
+              <p style="color:var(--text-dim); font-size:0.85rem; margin-bottom:18px;">Matching skills</p>
+              <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:20px;">
+                {% for skill in app.matching_skills.split(',') %}
+                  <span class="pill selected">{{ skill.strip() }}</span>
+                {% endfor %}
+              </div>
+              <p style="color:var(--text-dim); font-size:0.85rem; margin-bottom:18px;">Missing skills</p>
+              <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                {% for skill in app.missing_skills.split(',') %}
+                  <span class="pill rejected">{{ skill.strip() }}</span>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty-state">
+            <div class="display">No applicants yet</div>
+            <p>Candidates who apply to this role will show up here, ranked by score.</p>
+          </div>
+        {% endif %}
+
+      </div>
+    </main>
+
+    <footer>Fitscore — a learning project. Not a real recruitment service.</footer>
+  </div>
+
+  <script>
+    function showDetail(id) {
+      document.getElementById('detail-' + id).classList.add('open');
+    }
+  </script>
+</body>
+</html>

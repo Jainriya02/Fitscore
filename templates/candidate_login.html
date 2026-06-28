@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Candidate Login — Fitscore</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="page">
+    <nav class="nav">
+      <div class="container nav-inner">
+        <a href="{{ url_for('home') }}" class="brand">
+          <span class="brand-mark"></span>
+          Fitscore
+        </a>
+      </div>
+    </nav>
+
+    <div class="auth-shell">
+      <div class="auth-form-col">
+        <div class="auth-box">
+          <div class="toggle-role">
+            <a href="{{ url_for('company_login') }}">Company</a>
+            <a href="{{ url_for('candidate_login') }}" class="active">Candidate</a>
+          </div>
+
+          <div class="eyebrow">CANDIDATE ACCESS</div>
+          <h1>Welcome back</h1>
+          <p class="sub">Log in to apply to roles and see your match score.</p>
+
+          <div id="error-box" style="display:none; background:#3A2420; color:#E29C8A; padding:12px 14px; border-radius:8px; font-size:0.85rem; margin-bottom:18px;"></div>
+
+          <form id="login-form">
+            <div class="field">
+              <label>Email</label>
+              <input type="email" name="email" placeholder="you@email.com" required>
+            </div>
+            <div class="field">
+              <label>Password</label>
+              <input type="password" name="password" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn btn-candidate btn-block">Log in</button>
+          </form>
+
+          <div class="auth-switch">
+            New here? <a href="{{ url_for('candidate_signup') }}">Create an account</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-side candidate-side">
+        <div class="side-glow"></div>
+        <p class="side-quote">"I knew exactly which two lines on my resume were costing me points — and fixed them before the next application."</p>
+        <p class="side-meta">— how candidates use Fitscore</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('login-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const formData = new FormData(this);
+      const errorBox = document.getElementById('error-box');
+      errorBox.style.display = 'none';
+
+      try {
+        const res = await fetch("{{ url_for('candidate_login') }}", {
+          method: 'POST',
+          body: formData
+        });
+        if (res.redirected) {
+          window.location.href = res.url;
+        } else {
+          const data = await res.json();
+          errorBox.textContent = data.error || 'Login failed';
+          errorBox.style.display = 'block';
+        }
+      } catch (err) {
+        errorBox.textContent = 'Something went wrong. Try again.';
+        errorBox.style.display = 'block';
+      }
+    });
+  </script>
+</body>
+</html>

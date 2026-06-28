@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Fitscore</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="page">
+
+    <nav class="dash-nav">
+      <div class="container nav-inner">
+        <a href="{{ url_for('home') }}" class="brand">
+          <span class="brand-mark"></span>
+          Fitscore
+        </a>
+        <div class="nav-links">
+          <span class="dash-tag company">{{ company.name if company else "COMPANY" }}</span>
+          <a href="{{ url_for('logout') }}">Log out</a>
+        </div>
+      </div>
+    </nav>
+
+    <main class="dash-main">
+      <div class="container">
+
+        <div class="dash-head">
+          <div>
+            <h1>Your roles</h1>
+            <p>Post a job description, set how many openings you have, and review candidates as they apply.</p>
+          </div>
+          <button class="btn btn-company" onclick="document.getElementById('new-job-modal').classList.add('open')">
+            + Post a role
+          </button>
+        </div>
+
+        <!-- ===== Top stats — wire these to real counts from your backend ===== -->
+        <div class="stat-row">
+          <div class="stat-box">
+            <div class="num mono">{{ jobs|length if jobs else 0 }}</div>
+            <div class="label">Open roles</div>
+          </div>
+          <div class="stat-box">
+            <div class="num mono">{{ total_applications if total_applications is defined else 0 }}</div>
+            <div class="label">Total applicants</div>
+          </div>
+          <div class="stat-box">
+            <div class="num mono">{{ total_selected if total_selected is defined else 0 }}</div>
+            <div class="label">Candidates selected</div>
+          </div>
+        </div>
+
+        <!-- ===== Job list — loop over `jobs` passed from your Flask route ===== -->
+        <div class="section-title">
+          <h2>Posted roles</h2>
+        </div>
+
+        {% if jobs %}
+          {% for job in jobs %}
+          <div class="list-card">
+            <div class="info">
+              <h4>{{ job.title }}</h4>
+              <div class="meta">{{ job.applicant_count if job.applicant_count is defined else 0 }} applicants · {{ job.positions_available }} opening(s)</div>
+            </div>
+            <div class="actions">
+              <a href="{{ url_for('view_job_candidates', job_id=job.id) }}" class="btn btn-ghost btn-sm">View candidates</a>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty-state">
+            <div class="display">No roles posted yet</div>
+            <p>Post your first job description to start receiving scored applications.</p>
+          </div>
+        {% endif %}
+
+      </div>
+    </main>
+
+    <footer>Fitscore — a learning project. Not a real recruitment service.</footer>
+  </div>
+
+  <!-- ===== New Job Modal ===== -->
+  <div class="modal-overlay" id="new-job-modal">
+    <div class="modal-box">
+      <span class="modal-close" onclick="document.getElementById('new-job-modal').classList.remove('open')">&times;</span>
+      <h3>Post a new role</h3>
+      <form id="new-job-form" method="POST" action="{{ url_for('post_job') }}">
+        <div class="field">
+          <label>Job title</label>
+          <input type="text" name="title" placeholder="e.g. Junior AI/ML Engineer" required>
+        </div>
+        <div class="field">
+          <label>Number of openings</label>
+          <input type="number" name="positions_available" min="1" value="1" required>
+        </div>
+        <div class="field">
+          <label>Job description</label>
+          <textarea name="description" placeholder="Paste the full job description here — required skills, experience, responsibilities..." required></textarea>
+          <div class="field-hint">This text is what candidate resumes will be scored against.</div>
+        </div>
+        <button type="submit" class="btn btn-company btn-block">Post role</button>
+      </form>
+    </div>
+  </div>
+
+</body>
+</html>

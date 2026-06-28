@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Role — Fitscore</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="page">
+    <nav class="dash-nav">
+      <div class="container nav-inner">
+        <a href="{{ url_for('home') }}" class="brand">Fitscore</a>
+        <div class="nav-links">
+          <span class="dash-tag candidate">{{ candidate.name if candidate else 'CANDIDATE' }}</span>
+          <a href="{{ url_for('logout') }}">Log out</a>
+        </div>
+      </div>
+    </nav>
+
+    <main class="dash-main">
+      <div class="container">
+        <a href="{{ url_for('candidate_dashboard') }}" style="color:var(--text-faint); font-size:0.85rem;">&larr; Back to dashboard</a>
+
+        <div class="dash-head">
+          <div>
+            <h1>{{ job.title if job else 'Role' }}</h1>
+            <p style="color:var(--text-dim);">{{ job.company.name if job and job.company else '' }} · {{ job.positions_available if job else 1 }} opening(s)</p>
+          </div>
+
+          <div>
+            <form method="POST" action="{{ url_for('candidate_apply', job_id=job.id) }}">
+              <button class="btn btn-primary">Apply</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="list-card">
+          <h3>Job description</h3>
+          <p style="white-space:pre-wrap; color:var(--text-muted);">{{ job.description }}</p>
+        </div>
+
+        <div class="list-card">
+          <h3>Company</h3>
+          <p>{{ job.company.name if job and job.company else '' }}</p>
+          <p>{{ job.company.email if job and job.company else '' }}</p>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</body>
+</html>
